@@ -3,10 +3,26 @@
 [![Java 21](https://img.shields.io/badge/Java-21-orange.svg)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2023.0.3-blue.svg)](https://spring.io/projects/spring-cloud)
-[![Redis 7](https://img.shields.io/badge/Redis-7.0%20(Lua%20Scripts)-red.svg)](https://redis.io/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue.svg)](https://www.postgresql.org/)
+[![Redis](https://img.shields.io/badge/Redis-Upstash%20TLS%20(Lua)-red.svg)](https://upstash.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon%20Serverless-blue.svg)](https://neon.tech/)
 [![React 18](https://img.shields.io/badge/React-18-cyan.svg)](https://react.dev/)
-[![Docker Compose](https://img.shields.io/badge/Docker%20Compose-Enabled-blue.svg)](https://www.docker.com/)
+[![Vercel](https://img.shields.io/badge/Frontend-Vercel-black.svg)](https://apiratelimiter.vercel.app)
+[![Render](https://img.shields.io/badge/Backend%20%26%20Gateway-Render-46E3B7.svg)](https://apiratelimiter-backend.onrender.com/actuator/health)
+
+## Live Production Deployment
+
+| Service | Platform | Live URL |
+| :--- | :--- | :--- |
+| **React Developer Dashboard** | Vercel (Hobby) | [https://apiratelimiter.vercel.app](https://apiratelimiter.vercel.app) |
+| **Backend Management API** | Render (Docker) | [https://apiratelimiter-backend.onrender.com](https://apiratelimiter-backend.onrender.com) |
+| **Backend Health Check** | Render Actuator | [https://apiratelimiter-backend.onrender.com/actuator/health](https://apiratelimiter-backend.onrender.com/actuator/health) |
+| **Swagger / OpenAPI Docs** | Render Backend | [https://apiratelimiter-backend.onrender.com/swagger-ui.html](https://apiratelimiter-backend.onrender.com/swagger-ui.html) |
+| **Distributed API Gateway** | Render (Docker) | [https://apiratelimiter-gateway.onrender.com](https://apiratelimiter-gateway.onrender.com) |
+| **Gateway Health Check** | Render Actuator | [https://apiratelimiter-gateway.onrender.com/actuator/health](https://apiratelimiter-gateway.onrender.com/actuator/health) |
+| **PostgreSQL Database** | Neon (Free, `us-east-2`) | Managed serverless PostgreSQL with Flyway (`v1`–`v2`) |
+| **Redis State Store** | Upstash (Free, `us-east4`) | Managed TLS Redis (`rediss://`) executing atomic Lua scripts |
+
+> **Note:** Backend and gateway run on Render's free tier and may sleep after inactivity (~50s cold-start wake-up on the first request).
 
 A high-performance, production-style distributed API rate limiting platform built with **Java 21**, **Spring Boot 3**, **Spring Cloud Gateway**, **Redis Lua scripts**, **PostgreSQL**, and a **React 18 Developer Dashboard**.
 
@@ -15,6 +31,21 @@ Designed to safeguard microservices from traffic surges and denial-of-service co
 ---
 
 ## 1. Architecture Overview
+
+### Production Cloud Architecture
+
+```mermaid
+flowchart LR
+    User["User / Browser / API Client"] -->|HTTPS| Vercel["Vercel Frontend (React 18 + Vite)"]
+    Vercel -->|"JWT REST API (CORS locked)"| Backend["Render: Backend Service (Spring Boot 3.3)"]
+    Vercel -->|"X-API-Key (CORS locked)"| Gateway["Render: API Gateway (Spring Cloud Gateway)"]
+    Gateway -->|"Key Resolve & Batch Logs"| Backend
+    Gateway -->|"Atomic Lua Scripts (TLS rediss://)"| Upstash[("Upstash Redis (us-east4)")]
+    Backend -->|"Cache Sync / Invalidation (TLS)"| Upstash
+    Backend -->|"JPA + Flyway (SSL)"| Neon[("Neon PostgreSQL (us-east-2)")]
+```
+
+### Local Docker Compose Architecture
 
 ```mermaid
 flowchart TD
@@ -271,6 +302,66 @@ cd frontend && npm test
 ## 10. Security & Quality Architecture
 
 - **Hashed API Key Storage**: Keys are generated using `SecureRandom` with prefix `arl_live_`. Only the SHA-256 hash is persisted in PostgreSQL; the full key is shown only once upon generation.
+- **Strict Production CORS**: `CORS_ALLOWED_ORIGINS` locks both backend and gateway to the exact Vercel production origin (`https://apiratelimiter.vercel.app`) with no wildcards.
+- **RBAC Enforcement**: Admin-only policy management, strict per-user API key isolation, and HTTP `403 Forbidden` on unauthorized key revocation.
 - **Fail-Open vs. Fail-Closed**: Configurable via `RATE_LIMIT_FAIL_OPEN`. Defaults to `false` (Fail-Closed) to ensure upstream services cannot be flooded when Redis is unavailable.
+- **Hardened Health Endpoints**: Production `/actuator/health` uses `show-details: when_authorized` so internal Redis/DB connection details are never exposed publicly.
 - **Bounded Metric Labels**: Actuator Prometheus metrics avoid using dynamic parameters or raw API keys as metric labels to prevent metric cardinality explosion.
 - **Asynchronous Log Ingestion**: Gateway buffers incoming request logs in a non-blocking queue and batch-flushes to the backend asynchronously, ensuring zero latency overhead on client requests.
+
+---
+
+## 11. Production Environment Variables
+
+Never commit `.env` files or real credentials. Copy `.env.example` for local development or configure these directly in Render and Vercel:
+
+### Backend (`apiratelimiter-backend` — Render)
+| Variable | Purpose |
+| :--- | :--- |
+| `SPRING_PROFILES_ACTIVE` | `prod` (enables strict validation & Flyway) |
+| `SPRING_DATASOURCE_URL` | Neon JDBC URL (`jdbc:postgresql://<direct-host>/<db>?sslmode=require`) |
+| `SPRING_DATASOURCE_USERNAME` | Neon database username |
+| `SPRING_DATASOURCE_PASSWORD` | Neon database password |
+| `SPRING_DATA_REDIS_URL` | Upstash TLS Redis URL (`rediss://default:<password>@<host>:6379`) |
+| `JWT_SECRET` | Strong 256-bit+ Base64 secret (generated by Render) |
+| `JWT_EXPIRATION_MS` | Token lifetime in ms (default `86400000`) |
+| `CORS_ALLOWED_ORIGINS` | Exact frontend origin (`https://apiratelimiter.vercel.app`) |
+| `RATE_LIMIT_FAIL_OPEN` | `false` (fail-closed) |
+| `MANAGEMENT_HEALTH_REDIS_ENABLED` | `true` |
+
+### Gateway (`apiratelimiter-gateway` — Render)
+| Variable | Purpose |
+| :--- | :--- |
+| `SPRING_DATA_REDIS_URL` | Same Upstash TLS Redis URL (`rediss://...`) |
+| `BACKEND_INTERNAL_URL` | Deployed backend URL (`https://apiratelimiter-backend.onrender.com`) |
+| `CORS_ALLOWED_ORIGINS` | Exact frontend origin (`https://apiratelimiter.vercel.app`) |
+| `RATE_LIMIT_FAIL_OPEN` | `false` (fail-closed) |
+| `MANAGEMENT_HEALTH_REDIS_ENABLED` | `true` |
+
+### Frontend (`apiratelimiter` — Vercel, Root Directory: `frontend`)
+| Variable | Purpose |
+| :--- | :--- |
+| `VITE_API_URL` | `https://apiratelimiter-backend.onrender.com` |
+| `VITE_GATEWAY_URL` | `https://apiratelimiter-gateway.onrender.com` |
+
+---
+
+## 12. Production Verification Snapshot
+
+Verified directly against live cloud URLs (commit `e635940`):
+- **Frontend & SPA Routing**: `/`, `/playground`, and `/policies` return HTTP `200` on Vercel (`frontend/vercel.json` rewrites).
+- **Health Checks**: Backend & Gateway `/actuator/health` return `200 {"status":"UP"}` with internal details hidden.
+- **Auth & RBAC**: Invalid login (`401`), unauthenticated `/api/policies` (`403`), registration & persistence in Neon (`201`), admin/developer JWT login (`200`), unauthorized policy creation (`403`), unauthorized key revocation (`403`).
+- **CORS**: Both backend and gateway allow `https://apiratelimiter.vercel.app` (single `Access-Control-Allow-Origin`, `Access-Control-Allow-Credentials`, and `Access-Control-Expose-Headers` headers) and reject unauthorized origins (`403`).
+- **All 4 Rate-Limiting Algorithms (Concurrent 7-request burst on Upstash Redis TLS)**:
+  - `FIXED_WINDOW`: 5×`200` (`rem=4..0`), 2×`429`
+  - `SLIDING_WINDOW`: 5×`200` (`rem=4..0`), 2×`429`
+  - `TOKEN_BUCKET`: 5×`200` (`rem=4..0`), 2×`429`, refills cleanly after delay
+  - `LEAKY_BUCKET`: 5×`200` (`rem=4..0`), 2×`429`, drains cleanly after delay
+- **Revocation & Persistence**: Revoked keys rejected by Gateway (`403`); Neon database preserved seeded/test data across backend redeploys (`DataInitializer: Database already initialized`).
+
+---
+
+## 13. Screenshots
+
+*Add dashboard screenshots (Overview, Rate Limit Policies, API Keys, API Playground showing live HTTP 200 & 429 responses, and Blocked Requests) under `docs/screenshots/` and link them here.*
