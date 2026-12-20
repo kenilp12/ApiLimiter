@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
   shutdown: graceful
 
 spring:
@@ -35,8 +35,15 @@ spring:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:${REDIS_HOST:localhost}}
       port: ${SPRING_DATA_REDIS_PORT:${REDIS_PORT:6379}}
+      username: ${REDIS_USERNAME:}
       password: ${REDIS_PASSWORD:}
-      timeout: 2000ms
+      ssl:
+        enabled: ${REDIS_SSL:false}
+      timeout: ${REDIS_TIMEOUT:5000ms}
+
+# CORS Configuration (comma-separated origins/patterns; set CORS_ALLOWED_ORIGINS in production)
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
 
 # JWT Security
 jwt:
@@ -73,3 +80,8 @@ springdoc:
 # Rate Limiter Fail Mode
 ratelimiter:
   fail-open: ${RATE_LIMIT_FAIL_OPEN:false}
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    com.apiratelimiter: ${APP_LOG_LEVEL:INFO}

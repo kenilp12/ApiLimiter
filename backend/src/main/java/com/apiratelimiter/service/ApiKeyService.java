@@ -16,6 +16,7 @@ import com.apiratelimiter.util.ApiKeyHasher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -107,7 +108,7 @@ public class ApiKeyService {
             .anyMatch(a -> a.getAuthority().equals(Role.ROLE_ADMIN.name()));
 
         if (!isAdmin && !apiKey.getUser().getId().equals(principal.getId())) {
-            throw new BadRequestException("You do not have permission to revoke this key");
+            throw new AccessDeniedException("You do not have permission to revoke this key");
         }
 
         apiKey.setStatus(ApiKeyStatus.REVOKED);

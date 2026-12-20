@@ -13,14 +13,19 @@ import {
 
 export const SettingsPage = () => {
   const { user } = useAuth();
+  const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8080' : window.location.origin);
+  const gatewayUrl = import.meta.env.VITE_GATEWAY_URL || (import.meta.env.DEV ? 'http://localhost:8081' : window.location.origin);
+  const isProd = import.meta.env.PROD;
 
   const services = [
-    { name: 'Backend Management API', url: 'http://localhost:8080', port: '8080', status: 'Online' },
-    { name: 'Spring Cloud Gateway', url: 'http://localhost:8081', port: '8081', status: 'Online' },
-    { name: 'Redis Distributed State Store', url: 'localhost:6379', port: '6379', status: 'Active' },
-    { name: 'PostgreSQL Relational DB', url: 'localhost:5432', port: '5432', status: 'Active' },
-    { name: 'Prometheus Telemetry Scraper', url: 'http://localhost:9090', port: '9090', status: 'Scraping' },
-    { name: 'Grafana Metric Dashboards', url: 'http://localhost:3001', port: '3001', status: 'Provisioned' },
+    { name: 'Backend Management API', url: apiUrl, port: isProd ? '443 (HTTPS)' : '8080', status: 'Configured' },
+    { name: 'Spring Cloud Gateway', url: gatewayUrl, port: isProd ? '443 (HTTPS)' : '8081', status: 'Configured' },
+    { name: 'Redis Distributed State Store', url: isProd ? 'Upstash Redis (TLS / rediss://)' : 'localhost:6379', port: '6379', status: 'External' },
+    { name: 'PostgreSQL Relational DB', url: isProd ? 'Neon PostgreSQL (SSL)' : 'localhost:5432', port: isProd ? '5432 (SSL)' : '5432', status: 'External' },
+    ...(isProd ? [] : [
+      { name: 'Prometheus Telemetry Scraper', url: 'http://localhost:9090', port: '9090', status: 'Local' },
+      { name: 'Grafana Metric Dashboards', url: 'http://localhost:3001', port: '3001', status: 'Local' },
+    ]),
   ];
 
   return (
@@ -113,7 +118,7 @@ export const SettingsPage = () => {
         <div className="p-5 border-b border-slate-200 dark:border-slate-800">
           <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2">
             <Server className="w-4 h-4 text-brand-500" />
-            <span>Platform Topology & Local Service Ports</span>
+            <span>{isProd ? 'Platform Topology & Service Endpoints' : 'Platform Topology & Local Service Ports'}</span>
           </h3>
         </div>
         <div className="overflow-x-auto">

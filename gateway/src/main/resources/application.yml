@@ -1,5 +1,5 @@
 server:
-  port: 8081
+  port: ${PORT:8081}
   shutdown: graceful
 
 spring:
@@ -10,8 +10,11 @@ spring:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:${REDIS_HOST:localhost}}
       port: ${SPRING_DATA_REDIS_PORT:${REDIS_PORT:6379}}
+      username: ${REDIS_USERNAME:}
       password: ${REDIS_PASSWORD:}
-      timeout: 2000ms
+      ssl:
+        enabled: ${REDIS_SSL:false}
+      timeout: ${REDIS_TIMEOUT:5000ms}
 
   cloud:
     gateway:
@@ -33,9 +36,7 @@ spring:
       globalcors:
         corsConfigurations:
           '[/**]':
-            allowedOrigins:
-              - "http://localhost:3000"
-              - "http://127.0.0.1:3000"
+            allowedOriginPatterns: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
             allowedMethods:
               - GET
               - POST
@@ -45,6 +46,7 @@ spring:
               - OPTIONS
             allowedHeaders: "*"
             exposedHeaders:
+              - "Authorization"
               - "X-RateLimit-Limit"
               - "X-RateLimit-Remaining"
               - "X-RateLimit-Reset"
@@ -75,3 +77,8 @@ management:
 ratelimiter:
   fail-open: ${RATE_LIMIT_FAIL_OPEN:false}
   backend-url: ${BACKEND_INTERNAL_URL:http://localhost:8080}
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    com.apiratelimiter: ${APP_LOG_LEVEL:INFO}

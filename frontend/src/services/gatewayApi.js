@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 const gatewayClient = axios.create({
-  baseURL: import.meta.env.VITE_GATEWAY_URL || 'http://localhost:8081',
-  timeout: 10000,
+  baseURL: import.meta.env.VITE_GATEWAY_URL || (import.meta.env.DEV ? 'http://localhost:8081' : ''),
+  timeout: 15000,
 });
 
 export const gatewayApi = {

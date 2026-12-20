@@ -1,0 +1,30 @@
+# Version control & local docs
+.git
+.gitignore
+README.md
+docs/
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+
+# Build artifacts & caches
+**/target/
+**/node_modules/
+frontend/dist/
+frontend/.vite/
+*.log
+
+# IDE & OS files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Infrastructure / scripts (not needed in backend/gateway images)
+infrastructure/
+scripts/
+docker-compose.yml
+Makefile
