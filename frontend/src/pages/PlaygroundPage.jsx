@@ -139,6 +139,9 @@ export const PlaygroundPage = () => {
         } else if (res.status === 403) {
           setCountdown(null);
           toast.error(`HTTP 403 Forbidden: ${res.data?.message || 'API key is revoked or access denied'}`);
+        } else if (res.status === 503) {
+          setCountdown(Number(res.rateLimit?.retryAfter) || 5);
+          toast.warning(`HTTP 503 Service Unavailable: ${res.data?.message || 'Service is temporarily waking up. Please retry shortly.'}`);
         } else if (res.status >= 500) {
           setCountdown(null);
           toast.error(`HTTP ${res.status}: Server error occurred`);
@@ -417,9 +420,11 @@ export const PlaygroundPage = () => {
                           ? 'HTTP 401: Unauthorized (Invalid API Key)'
                           : result.status === 403
                             ? 'HTTP 403: Forbidden (API Key Revoked or Inactive)'
-                            : (result.status >= 200 && result.status < 300)
-                              ? `HTTP ${result.status}: Request Permitted`
-                              : `HTTP ${result.status}: Server Error`}
+                            : result.status === 503
+                              ? 'HTTP 503: Service Temporarily Unavailable'
+                              : (result.status >= 200 && result.status < 300)
+                                ? `HTTP ${result.status}: Request Permitted`
+                                : `HTTP ${result.status}: Server Error`}
                     </h4>
                     {result.rateLimit?.algorithm && (
                       <AlgorithmBadge algorithm={result.rateLimit.algorithm} />
@@ -430,9 +435,11 @@ export const PlaygroundPage = () => {
                       ? result.data?.message || 'Your request exceeded the policy threshold. The gateway rejected the request before reaching downstream microservices.'
                       : (result.status === 401 || result.status === 403)
                         ? result.data?.message || 'The gateway rejected this request because the API key could not be verified or is revoked.'
-                        : (result.status >= 200 && result.status < 300)
-                          ? 'The gateway verified your API key and policy quota, allowing the request through.'
-                          : result.data?.message || 'An error occurred while contacting the gateway service.'}
+                        : result.status === 503
+                          ? result.data?.message || 'The backend or rate limiter is temporarily unavailable or waking up from sleep. Please retry in a few seconds.'
+                          : (result.status >= 200 && result.status < 300)
+                            ? 'The gateway verified your API key and policy quota, allowing the request through.'
+                            : result.data?.message || 'An error occurred while contacting the gateway service.'}
                   </p>
 
                   {/* Countdown Timer if 429 */}

@@ -1,5 +1,6 @@
 package com.apiratelimiter.gateway.filter;
 
+import com.apiratelimiter.gateway.exception.BackendUnavailableException;
 import com.apiratelimiter.gateway.model.ApiKeyPolicyInfo;
 import com.apiratelimiter.gateway.service.GatewayLogService;
 import com.apiratelimiter.gateway.service.KeyResolutionService;
@@ -178,6 +179,17 @@ public class DistributedRateLimiterGatewayFilterFactory
                                 return writeErrorResponse(exchange, HttpStatus.SERVICE_UNAVAILABLE, "Rate Limiter Unavailable", "Distributed rate limiting state store unavailable. Fail-closed enforced.", finalCorrelationId);
                             }
                         });
+                })
+                .onErrorResume(BackendUnavailableException.class, ex -> {
+                    log.warn("[{}] Backend unavailable on {}: {}", finalCorrelationId, endpoint, ex.getMessage());
+                    exchange.getResponse().getHeaders().set("Retry-After", "5");
+                    return writeErrorResponse(
+                        exchange,
+                        HttpStatus.SERVICE_UNAVAILABLE,
+                        "Service Unavailable",
+                        ex.getMessage(),
+                        finalCorrelationId
+                    );
                 });
         };
     }

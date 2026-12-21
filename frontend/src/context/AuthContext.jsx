@@ -23,8 +23,15 @@ export const AuthProvider = ({ children }) => {
           setUser(profile);
           localStorage.setItem('arl_user', JSON.stringify(profile));
         } catch (err) {
-          console.warn('Session verification failed:', err.message);
-          logout();
+          const status = err.response?.status;
+          // Only clear the session on genuine HTTP 401 (expired/invalid JWT).
+          // Keep the user signed in during transient cold-starts or 5xx/network errors.
+          if (status === 401) {
+            console.warn('Session expired or invalid token:', err.message);
+            logout();
+          } else {
+            console.warn('Transient error verifying session (preserving login state):', err.message);
+          }
         }
       }
       setLoading(false);

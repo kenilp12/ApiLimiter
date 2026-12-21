@@ -32,8 +32,8 @@ export const RegisterPage = () => {
       await login(username, password);
       navigate('/');
     } catch (err) {
-      if (err.code === 'ERR_NETWORK' || !err.response || err.response.status >= 502) {
-        toast.error('Unable to connect to the backend server. Please verify the API service is reachable.');
+      if (err.code === 'ERR_NETWORK' || err.code === 'ECONNABORTED' || !err.response || err.response.status >= 502) {
+        toast.error('The backend service may still be waking up. Please wait a few seconds and try again.');
       } else if (err.response?.data?.validationErrors && Object.keys(err.response.data.validationErrors).length > 0) {
         const firstField = Object.keys(err.response.data.validationErrors)[0];
         toast.error(err.response.data.validationErrors[firstField]);

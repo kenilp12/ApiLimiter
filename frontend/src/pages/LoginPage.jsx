@@ -25,8 +25,8 @@ export const LoginPage = () => {
       toast.success(`Welcome back, ${username}!`);
       navigate('/');
     } catch (err) {
-      if (err.code === 'ERR_NETWORK' || !err.response || err.response.status >= 502) {
-        toast.error('Unable to connect to the backend server. Please verify the API service is reachable.');
+      if (err.code === 'ERR_NETWORK' || err.code === 'ECONNABORTED' || !err.response || err.response.status >= 502) {
+        toast.error('The backend service may still be waking up. Please wait a few seconds and try again.');
       } else {
         toast.error(err.response?.data?.message || 'Invalid username or password');
       }

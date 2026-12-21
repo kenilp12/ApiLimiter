@@ -1,5 +1,6 @@
 package com.apiratelimiter.gateway.service;
 
+import com.apiratelimiter.gateway.exception.BackendUnavailableException;
 import com.apiratelimiter.gateway.model.ApiKeyPolicyInfo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -62,5 +63,19 @@ class KeyResolutionServiceTest {
                 .verifyComplete();
 
         verify(webClient, times(2)).get();
+    }
+
+    @Test
+    @DisplayName("Backend outage throws BackendUnavailableException instead of invalid API key")
+    void testBackendOutageThrowsServiceUnavailable() {
+        doReturn(requestHeadersUriSpec).when(webClient).get();
+        doReturn(requestHeadersSpec).when(requestHeadersUriSpec).uri(any(Function.class));
+        doReturn(responseSpec).when(requestHeadersSpec).retrieve();
+        doReturn(Mono.error(new RuntimeException("Connection timed out")))
+                .when(responseSpec).bodyToMono(ApiKeyPolicyInfo.class);
+
+        StepVerifier.create(keyResolutionService.resolveKey("uncached_hash"))
+                .expectError(BackendUnavailableException.class)
+                .verify();
     }
 }

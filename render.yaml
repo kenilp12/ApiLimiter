@@ -52,3 +52,13 @@ services:
         value: "false"
       - key: MANAGEMENT_HEALTH_REDIS_ENABLED
         value: "true"
+      - key: BACKEND_CONNECT_TIMEOUT_MS
+        value: "10000"
+      - key: BACKEND_RESPONSE_TIMEOUT_MS
+        value: "65000"
+      - key: BACKEND_LOOKUP_TIMEOUT_MS
+        value: "65000"
+      - key: GATEWAY_PROXY_CONNECT_TIMEOUT_MS
+        value: "10000"
+      - key: GATEWAY_PROXY_RESPONSE_TIMEOUT
+        value: "65s"

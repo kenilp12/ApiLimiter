@@ -1,13 +1,16 @@
 package com.apiratelimiter.gateway.service;
 
+import com.apiratelimiter.gateway.exception.BackendUnavailableException;
 import com.apiratelimiter.gateway.model.ApiKeyPolicyInfo;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
@@ -17,26 +20,30 @@ import java.util.concurrent.ConcurrentHashMap;
 public class KeyResolutionService {
 
     private static final Logger log = LoggerFactory.getLogger(KeyResolutionService.class);
-    private static final long CACHE_TTL_MS = 5000L; // 5 seconds maximum cache TTL for immediate updates
+    private static final long CACHE_TTL_MS = 5000L; // 5 seconds fresh cache TTL for fast policy/revocation updates
+    private static final long STALE_GRACE_MS = 60_000L; // Brief stale-cache grace only for previously verified active keys during transient outages
     private static final String REDIS_INVALIDATION_TOPIC = "rl:cache:invalidation";
 
     private final WebClient backendWebClient;
     private final ReactiveStringRedisTemplate redisTemplate;
+    private final long lookupTimeoutMs;
 
-    private record CachedPolicy(ApiKeyPolicyInfo info, long expiresAtMs) {}
+    private record CachedPolicy(ApiKeyPolicyInfo info, long expiresAtMs, long staleUntilMs) {}
     private final ConcurrentHashMap<String, CachedPolicy> localMemoryCache = new ConcurrentHashMap<>();
 
     @Autowired
     public KeyResolutionService(
         WebClient backendWebClient,
-        @Autowired(required = false) ReactiveStringRedisTemplate redisTemplate
+        @Autowired(required = false) ReactiveStringRedisTemplate redisTemplate,
+        @Value("${ratelimiter.backend.lookup-timeout-ms:15000}") long lookupTimeoutMs
     ) {
         this.backendWebClient = backendWebClient;
         this.redisTemplate = redisTemplate;
+        this.lookupTimeoutMs = lookupTimeoutMs;
     }
 
     public KeyResolutionService(WebClient backendWebClient) {
-        this(backendWebClient, null);
+        this(backendWebClient, null, 15000L);
     }
 
     @PostConstruct
@@ -63,12 +70,13 @@ public class KeyResolutionService {
     }
 
     public Mono<ApiKeyPolicyInfo> resolveKey(String keyHash) {
+        long now = System.currentTimeMillis();
         CachedPolicy cached = localMemoryCache.get(keyHash);
-        if (cached != null && System.currentTimeMillis() < cached.expiresAtMs()) {
+        if (cached != null && now < cached.expiresAtMs()) {
             return Mono.just(cached.info());
         }
 
-        // Query backend service
+        // Query backend service with cold-start-aware timeout
         return backendWebClient.get()
             .uri(uriBuilder -> uriBuilder
                 .path("/api/internal/keys/resolve")
@@ -76,24 +84,27 @@ public class KeyResolutionService {
                 .build())
             .retrieve()
             .bodyToMono(ApiKeyPolicyInfo.class)
-            .timeout(Duration.ofSeconds(3))
+            .timeout(Duration.ofMillis(lookupTimeoutMs))
             .doOnNext(info -> {
+                long ts = System.currentTimeMillis();
                 if (info != null && info.valid()) {
-                    localMemoryCache.put(keyHash, new CachedPolicy(info, System.currentTimeMillis() + CACHE_TTL_MS));
+                    localMemoryCache.put(keyHash, new CachedPolicy(info, ts + CACHE_TTL_MS, ts + STALE_GRACE_MS));
                 } else {
                     localMemoryCache.remove(keyHash);
                 }
             })
             .onErrorResume(e -> {
-                log.warn("Failed to resolve API key hash {} from backend: {}", keyHash, e.getMessage());
-                // Fallback default info for testing demo key if backend is restarting
-                if ("3a38ad96f7c6ceaa2e86b24cb4d25fa0a1e36ffcc5d53531fb5b565d70f9dfc8".equals(keyHash)) {
-                    ApiKeyPolicyInfo demoFallback = new ApiKeyPolicyInfo(
-                        true, "arl_live_demo123...", 1L, "Demo Fallback Policy", "TOKEN_BUCKET", 20L, 10L, 20L, 5.0, null
-                    );
-                    return Mono.just(demoFallback);
+                // Only fall back to stale cache if it was previously verified active AND error is transient (never on explicit 4xx)
+                boolean isClientError = e instanceof WebClientResponseException wce && wce.getStatusCode().is4xxClientError();
+                if (!isClientError && cached != null && cached.info().valid() && System.currentTimeMillis() < cached.staleUntilMs()) {
+                    log.warn("Backend temporarily unavailable while refreshing key hash {} ({}). Serving brief cached active policy.", keyHash, e.getMessage());
+                    return Mono.just(cached.info());
                 }
-                return Mono.just(ApiKeyPolicyInfo.invalid("Backend service unavailable or key invalid"));
+
+                log.error("Backend unreachable or timed out while resolving API key hash {}: {}", keyHash, e.getMessage());
+                return Mono.error(new BackendUnavailableException(
+                    "Management backend is temporarily unavailable or starting up. Please retry in a few seconds.", e
+                ));
             });
     }
 
