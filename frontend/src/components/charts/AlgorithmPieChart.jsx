@@ -31,15 +31,15 @@ export const AlgorithmPieChart = ({ data = {}, height = 260 }) => {
   }
 
   return (
-    <div className="w-full" style={{ height }}>
+    <div className="w-full min-w-0" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie
             data={chartData}
             cx="50%"
-            cy="50%"
-            innerRadius={60}
-            outerRadius={85}
+            cy="46%"
+            innerRadius="48%"
+            outerRadius="72%"
             paddingAngle={4}
             dataKey="value"
           >

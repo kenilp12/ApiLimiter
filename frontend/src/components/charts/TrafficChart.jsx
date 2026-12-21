@@ -20,9 +20,9 @@ export const TrafficChart = ({ data = [], height = 300 }) => {
   }
 
   return (
-    <div className="w-full" style={{ height }}>
+    <div className="w-full min-w-0" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 10, right: 8, left: -24, bottom: 0 }}>
           <defs>
             <linearGradient id="colorAllowed" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
@@ -39,6 +39,7 @@ export const TrafficChart = ({ data = [], height = 300 }) => {
             tick={{ fill: '#94a3b8', fontSize: 11 }}
             axisLine={{ stroke: '#475569', opacity: 0.2 }}
             tickLine={false}
+            minTickGap={24}
           />
           <YAxis
             tick={{ fill: '#94a3b8', fontSize: 11 }}
@@ -69,7 +70,7 @@ export const TrafficChart = ({ data = [], height = 300 }) => {
             verticalAlign="top"
             align="right"
             iconType="circle"
-            wrapperStyle={{ paddingBottom: '10px', fontSize: '12px' }}
+            wrapperStyle={{ paddingBottom: '10px', fontSize: '11px' }}
           />
           <Area
             type="monotone"

@@ -190,19 +190,19 @@ export const PlaygroundPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <div className="min-w-0">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Interactive API Playground
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
           Test rate limiting rules, observe real-time HTTP 429 responses, inspect quota headers, and run burst stress tests
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Left Column: Request Builder */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="glass-card p-6 space-y-4">
+        <div className="lg:col-span-5 space-y-5 min-w-0">
+          <div className="glass-card p-4 sm:p-6 space-y-4">
             <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center space-x-2">
               <Send className="w-4 h-4 text-brand-500" />
               <span>Request Configuration</span>
@@ -210,7 +210,7 @@ export const PlaygroundPage = () => {
 
             {/* API Key selector */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-1 mb-1.5">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                   Client API Key
                 </label>
@@ -254,9 +254,8 @@ export const PlaygroundPage = () => {
                     })}
                   </select>
                   {keyNotice && (
-                    <p className={`text-[11px] ${
-                      keyNotice.type === 'warning' ? 'text-amber-500' : 'text-emerald-500'
-                    }`}>
+                    <p className={`text-[11px] ${keyNotice.type === 'warning' ? 'text-amber-500' : 'text-emerald-500'
+                      }`}>
                       {keyNotice.text}
                     </p>
                   )}
@@ -269,11 +268,11 @@ export const PlaygroundPage = () => {
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
                 Target Route & Method
               </label>
-              <div className="flex space-x-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <select
                   value={method}
                   onChange={(e) => setMethod(e.target.value)}
-                  className="w-24 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-bold focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                  className="w-full sm:w-28 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-bold focus:ring-2 focus:ring-brand-500 focus:outline-none shrink-0"
                 >
                   <option value="GET">GET</option>
                   <option value="POST">POST</option>
@@ -282,7 +281,7 @@ export const PlaygroundPage = () => {
                 <select
                   value={endpoint}
                   onChange={(e) => setEndpoint(e.target.value)}
-                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-brand-500 focus:outline-none"
                 >
                   <option value="/protected-api/data">/protected-api/data (Analytics feed)</option>
                   <option value="/protected-api/users">/protected-api/users (Directory)</option>
@@ -312,17 +311,16 @@ export const PlaygroundPage = () => {
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
                 Traffic Stress Burst
               </label>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[1, 5, 10, 20].map((count) => (
                   <button
                     key={count}
                     type="button"
                     onClick={() => setBurstCount(count)}
-                    className={`py-2 rounded-xl text-xs font-semibold border transition-all ${
-                      burstCount === count
+                    className={`py-2 rounded-xl text-xs font-semibold border transition-all ${burstCount === count
                         ? 'bg-brand-600 text-white border-brand-600 shadow-md shadow-brand-500/20'
                         : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                    }`}
+                      }`}
                   >
                     {count === 1 ? 'Single (1)' : `${count} Burst`}
                   </button>
@@ -370,15 +368,14 @@ export const PlaygroundPage = () => {
                   return (
                     <span
                       key={i}
-                      className={`px-2 py-1 rounded text-[11px] font-mono font-bold border ${
-                        is429
+                      className={`px-2 py-1 rounded text-[11px] font-mono font-bold border ${is429
                           ? 'bg-rose-500/10 text-rose-500 border-rose-500/30'
                           : isAuthError
-                          ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
-                          : isSuccess
-                          ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
-                          : 'bg-red-500/10 text-red-500 border-red-500/30'
-                      }`}
+                            ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                            : isSuccess
+                              ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                              : 'bg-red-500/10 text-red-500 border-red-500/30'
+                        }`}
                     >
                       #{i + 1}: {r.status} {isSuccess ? 'OK' : is429 ? '429' : 'ERR'}
                     </span>
@@ -390,18 +387,17 @@ export const PlaygroundPage = () => {
         </div>
 
         {/* Right Column: Gateway Response Inspector */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 space-y-5 min-w-0">
           {/* Rate-Limit / Auth Decision Explanation Card */}
           {result && (
-            <div className={`p-4 rounded-2xl border transition-all ${
-              result.status === 429
+            <div className={`p-4 rounded-2xl border transition-all ${result.status === 429
                 ? 'bg-rose-500/10 border-rose-500/30 text-rose-900 dark:text-rose-200'
                 : (result.status === 401 || result.status === 403)
-                ? 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200'
-                : (result.status >= 200 && result.status < 300)
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
-                : 'bg-red-500/10 border-red-500/30 text-red-900 dark:text-red-200'
-            }`}>
+                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200'
+                  : (result.status >= 200 && result.status < 300)
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                    : 'bg-red-500/10 border-red-500/30 text-red-900 dark:text-red-200'
+              }`}>
               <div className="flex items-start space-x-3">
                 {result.status === 429 ? (
                   <AlertOctagon className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
@@ -412,18 +408,18 @@ export const PlaygroundPage = () => {
                 ) : (
                   <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
                 )}
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-bold">
                       {result.status === 429
                         ? 'HTTP 429: Rate Limit Exceeded'
                         : result.status === 401
-                        ? 'HTTP 401: Unauthorized (Invalid API Key)'
-                        : result.status === 403
-                        ? 'HTTP 403: Forbidden (API Key Revoked or Inactive)'
-                        : (result.status >= 200 && result.status < 300)
-                        ? `HTTP ${result.status}: Request Permitted`
-                        : `HTTP ${result.status}: Server Error`}
+                          ? 'HTTP 401: Unauthorized (Invalid API Key)'
+                          : result.status === 403
+                            ? 'HTTP 403: Forbidden (API Key Revoked or Inactive)'
+                            : (result.status >= 200 && result.status < 300)
+                              ? `HTTP ${result.status}: Request Permitted`
+                              : `HTTP ${result.status}: Server Error`}
                     </h4>
                     {result.rateLimit?.algorithm && (
                       <AlgorithmBadge algorithm={result.rateLimit.algorithm} />
@@ -433,10 +429,10 @@ export const PlaygroundPage = () => {
                     {result.status === 429
                       ? result.data?.message || 'Your request exceeded the policy threshold. The gateway rejected the request before reaching downstream microservices.'
                       : (result.status === 401 || result.status === 403)
-                      ? result.data?.message || 'The gateway rejected this request because the API key could not be verified or is revoked.'
-                      : (result.status >= 200 && result.status < 300)
-                      ? 'The gateway verified your API key and policy quota, allowing the request through.'
-                      : result.data?.message || 'An error occurred while contacting the gateway service.'}
+                        ? result.data?.message || 'The gateway rejected this request because the API key could not be verified or is revoked.'
+                        : (result.status >= 200 && result.status < 300)
+                          ? 'The gateway verified your API key and policy quota, allowing the request through.'
+                          : result.data?.message || 'An error occurred while contacting the gateway service.'}
                   </p>
 
                   {/* Countdown Timer if 429 */}
@@ -453,19 +449,18 @@ export const PlaygroundPage = () => {
 
           {/* Response Inspector Card */}
           <div className="glass-card overflow-hidden">
-            <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
-              <div className="flex items-center space-x-3">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-900/50">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Response Inspector
                 </span>
                 {result && (
-                  <span className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${
-                    result.status >= 200 && result.status < 300
+                  <span className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${result.status >= 200 && result.status < 300
                       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                       : result.status === 429
-                      ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                  }`}>
+                        ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                        : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                    }`}>
                     {result.status} {result.statusText}
                   </span>
                 )}
@@ -488,9 +483,8 @@ export const PlaygroundPage = () => {
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[10px]">X-RateLimit-Remaining</span>
-                  <span className={`font-bold ${
-                    result.rateLimit.remaining === '0' || result.status === 429 ? 'text-rose-500' : 'text-emerald-500'
-                  }`}>
+                  <span className={`font-bold ${result.rateLimit.remaining === '0' || result.status === 429 ? 'text-rose-500' : 'text-emerald-500'
+                    }`}>
                     {result.rateLimit.remaining || '0'}
                   </span>
                 </div>
@@ -510,11 +504,11 @@ export const PlaygroundPage = () => {
             )}
 
             {/* Formatted JSON Response Body */}
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">
                 Response Payload Body
               </span>
-              <pre className="p-4 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs overflow-x-auto max-h-80 border border-slate-800 leading-relaxed">
+              <pre className="p-3 sm:p-4 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs overflow-x-auto max-w-full max-h-80 border border-slate-800 leading-relaxed">
                 {result
                   ? JSON.stringify(result.data, null, 2)
                   : '// Click "Send Request" to observe real-time Gateway responses and rate limit headers.'}

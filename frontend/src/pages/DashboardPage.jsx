@@ -57,19 +57,20 @@ export const DashboardPage = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             System Overview
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Real-time telemetry, rate-limit enforcement, and distributed Redis traffic metrics
           </p>
         </div>
         <button
+          type="button"
           onClick={() => fetchData(true)}
           disabled={refreshing}
-          className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors self-start sm:self-auto"
+          className="inline-flex items-center justify-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors self-start sm:self-auto shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-brand-500' : ''}`} />
           <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
@@ -93,7 +94,7 @@ export const DashboardPage = () => {
       )}
 
       {/* Metric Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total Requests"
           value={overview?.totalRequests?.toLocaleString() || 0}
@@ -123,18 +124,18 @@ export const DashboardPage = () => {
       </div>
 
       {/* Charts Section: Traffic Throughput & Algorithm Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 glass-card p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="lg:col-span-2 glass-card p-4 sm:p-6 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
                 Traffic & Throttling (Last 60 Minutes)
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Allowed requests vs HTTP 429 rate-limited rejections
               </p>
             </div>
-            <div className="flex items-center space-x-2 text-xs text-slate-400">
+            <div className="hidden sm:flex items-center space-x-2 text-xs text-slate-400 shrink-0">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>Allowed</span>
               <span className="w-2 h-2 rounded-full bg-rose-500 ml-2" />
@@ -144,9 +145,9 @@ export const DashboardPage = () => {
           <TrafficChart data={timeseries} height={280} />
         </div>
 
-        <div className="glass-card p-6">
+        <div className="glass-card p-4 sm:p-6 min-w-0">
           <div className="mb-4">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
               Algorithm Distribution
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -159,9 +160,9 @@ export const DashboardPage = () => {
 
       {/* Recent Activity Table */}
       <div className="glass-card overflow-hidden">
-        <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
               Recent Gateway Requests
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -171,7 +172,7 @@ export const DashboardPage = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="bg-slate-50/50 dark:bg-slate-900/50 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="px-5 py-3">Timestamp</th>

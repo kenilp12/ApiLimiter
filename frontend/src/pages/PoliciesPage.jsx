@@ -150,19 +150,20 @@ export const PoliciesPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Rate Limit Policies
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Configure algorithm parameters, request quotas, and burst thresholds enforced across distributed instances
           </p>
         </div>
         {isAdmin && (
           <button
+            type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-sm text-white bg-brand-600 hover:bg-brand-500 shadow-md shadow-brand-500/25 transition-all self-start sm:self-auto"
+            className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-sm text-white bg-brand-600 hover:bg-brand-500 shadow-md shadow-brand-500/25 transition-all w-full sm:w-auto shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Create Policy</span>
@@ -171,22 +172,22 @@ export const PoliciesPage = () => {
       </div>
 
       {/* Policy Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {policies.map((p) => (
-          <div key={p.id} className="glass-card p-6 flex flex-col justify-between glass-card-hover">
+          <div key={p.id} className="glass-card p-4 sm:p-6 flex flex-col justify-between glass-card-hover min-w-0">
             <div>
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white break-words">
                     {p.name}
                   </h3>
-                  <div className="mt-1 flex items-center space-x-2">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
                     <AlgorithmBadge algorithm={p.algorithm} />
                     <StatusBadge active={p.isActive} />
                   </div>
                 </div>
                 {isAdmin && (
-                  <div className="flex items-center space-x-1.5">
+                  <div className="flex items-center space-x-1.5 shrink-0">
                     <button
                       onClick={() => handleToggleStatus(p)}
                       title={p.isActive ? 'Deactivate' : 'Activate'}
@@ -282,7 +283,7 @@ export const PoliciesPage = () => {
             <p className="leading-relaxed">{ALGORITHM_DESCRIPTIONS[algorithm]}</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
                 Limit (Requests)
@@ -311,7 +312,7 @@ export const PoliciesPage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
                 Burst / Buffer Capacity

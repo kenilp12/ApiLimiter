@@ -30,32 +30,32 @@ export const SettingsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <div className="min-w-0">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Platform Configuration & Account
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
           Cluster deployment topology, fail-mode strategy, and active user profile
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* User Profile Card */}
-        <div className="glass-card p-6 space-y-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center font-bold text-lg border border-brand-500/20">
-              <User className="w-6 h-6" />
+        <div className="glass-card p-4 sm:p-6 space-y-4 min-w-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center font-bold text-lg border border-brand-500/20 shrink-0">
+              <User className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
                 {user?.username || 'Current User'}
               </h3>
-              <p className="text-xs text-slate-400">{user?.email || 'N/A'}</p>
+              <p className="text-xs text-slate-400 truncate">{user?.email || 'N/A'}</p>
             </div>
           </div>
 
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs">
-            <div className="flex justify-between py-1">
+            <div className="flex flex-wrap justify-between gap-1 py-1">
               <span className="text-slate-400">Assigned Role</span>
               <span className="font-semibold text-brand-500">
                 {user?.role === 'ROLE_ADMIN' ? 'Platform Administrator (Full Access)' : 'Standard Developer'}
@@ -77,13 +77,13 @@ export const SettingsPage = () => {
         </div>
 
         {/* Rate Limiting Strategy & Fail-Mode */}
-        <div className="lg:col-span-2 glass-card p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-              <Cpu className="w-5 h-5 text-brand-500" />
+        <div className="lg:col-span-2 glass-card p-4 sm:p-6 space-y-4 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+              <Cpu className="w-5 h-5 text-brand-500 shrink-0" />
               <span>Distributed Architecture & Fail-Safe Mode</span>
             </h3>
-            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shrink-0">
               Fail-Closed (Default)
             </span>
           </div>
@@ -122,7 +122,7 @@ export const SettingsPage = () => {
           </h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[540px] text-left text-sm">
             <thead className="bg-slate-50/50 dark:bg-slate-900/50 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="px-5 py-3">Service Name</th>

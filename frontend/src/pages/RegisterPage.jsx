@@ -46,9 +46,9 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-100 dark:bg-slate-950">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
+    <div className="min-h-[100dvh] flex items-center justify-center p-4 bg-slate-100 dark:bg-slate-950">
+      <div className="w-full max-w-md min-w-0">
+        <div className="text-center mb-6 sm:mb-8">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white shadow-xl shadow-brand-500/20 mb-4">
             <Shield className="w-7 h-7" />
           </div>
@@ -60,7 +60,7 @@ export const RegisterPage = () => {
           </p>
         </div>
 
-        <div className="glass-card p-8 bg-white dark:bg-slate-900/90 shadow-2xl">
+        <div className="glass-card p-5 sm:p-8 bg-white dark:bg-slate-900/90 shadow-2xl">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">

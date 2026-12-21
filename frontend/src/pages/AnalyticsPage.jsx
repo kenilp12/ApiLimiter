@@ -40,18 +40,18 @@ export const AnalyticsPage = () => {
   return (
     <div className="space-y-6">
       {/* Header with Time Range Filter */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Traffic Analytics & Telemetry
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Historical request rates, throttling decisions, and algorithm effectiveness
           </p>
         </div>
 
         {/* Time Window Selector */}
-        <div className="inline-flex rounded-xl p-1 bg-slate-200/60 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 self-start sm:self-auto">
+        <div className="flex flex-wrap sm:inline-flex rounded-xl p-1 bg-slate-200/60 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 self-start sm:self-auto shrink-0">
           {[
             { label: '15m', value: 15 },
             { label: '1h', value: 60 },
@@ -74,7 +74,7 @@ export const AnalyticsPage = () => {
       </div>
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total Evaluated Traffic"
           value={overview?.totalRequests?.toLocaleString() || 0}
@@ -104,10 +104,10 @@ export const AnalyticsPage = () => {
       </div>
 
       {/* Main Traffic Timeseries Area Chart */}
-      <div className="glass-card p-6">
+      <div className="glass-card p-4 sm:p-6 min-w-0">
         <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
               Request Throughput & Throttling History
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -115,14 +115,14 @@ export const AnalyticsPage = () => {
             </p>
           </div>
         </div>
-        <TrafficChart data={timeseries} height={340} />
+        <TrafficChart data={timeseries} height={320} />
       </div>
 
       {/* Secondary Row: Algorithm Breakdown & Traffic Comparison */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="glass-card p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="glass-card p-4 sm:p-6 min-w-0">
           <div className="mb-4">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
               Algorithm Distribution
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -132,7 +132,7 @@ export const AnalyticsPage = () => {
           <AlgorithmPieChart data={overview?.algorithmBreakdown || {}} height={260} />
         </div>
 
-        <div className="lg:col-span-2 glass-card p-6 flex flex-col justify-between">
+        <div className="lg:col-span-2 glass-card p-4 sm:p-6 flex flex-col justify-between min-w-0">
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-2">
               Rate Limiting Efficiency & Health

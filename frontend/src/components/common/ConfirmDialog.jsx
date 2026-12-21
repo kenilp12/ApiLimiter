@@ -23,12 +23,12 @@ export const ConfirmDialog = ({
           <p className="text-sm text-slate-600 dark:text-slate-300">{message}</p>
         </div>
       </div>
-      <div className="mt-6 flex justify-end space-x-3">
+      <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
         <button
           type="button"
           onClick={onClose}
           disabled={loading}
-          className="px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          className="px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors w-full sm:w-auto"
         >
           {cancelText}
         </button>
@@ -36,7 +36,7 @@ export const ConfirmDialog = ({
           type="button"
           onClick={onConfirm}
           disabled={loading}
-          className={`px-4 py-2 text-sm font-medium rounded-xl text-white transition-all shadow-sm ${
+          className={`px-4 py-2 text-sm font-medium rounded-xl text-white transition-all shadow-sm w-full sm:w-auto ${
             isDestructive
               ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/20'
               : 'bg-brand-600 hover:bg-brand-700 shadow-brand-600/20'
